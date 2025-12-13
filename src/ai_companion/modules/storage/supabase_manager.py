@@ -23,8 +23,9 @@ class SupabaseManager:
     def __init__(self) -> None:
         """Initialize Supabase client."""
         if not self._initialized:
-            self._validate_env_vars()
+            # create logger first
             self.logger = logging.getLogger(__name__)
+            self._validate_env_vars()
             self.client: Client = create_client(
                 supabase_url=settings.SUPABASE_URL,
                 supabase_key=settings.SUPABASE_ANON_KEY,
@@ -35,7 +36,7 @@ class SupabaseManager:
     def _validate_env_vars(self) -> None:
         """Validate required Supabase environment variables."""
         if not settings.SUPABASE_URL or not settings.SUPABASE_ANON_KEY:
-            self.logger.warning("Supabase credentials not configured. Structured data storage disabled.")
+            logging.getLogger(__name__).warning("Supabase credentials not configured. Structured data storage disabled.")
 
     def _ensure_tables_exist(self) -> None:
         """Ensure all required tables exist in Supabase."""
@@ -89,9 +90,15 @@ class SupabaseManager:
                 "updated_at": datetime.utcnow().isoformat(),
             }
 
-            response = self.client.table("issues").insert(issue_data).execute()
-            self.logger.info(f"Issue stored successfully: {response.data[0]['id']}")
-            return response.data[0] if response.data else None
+            response = await self._run_sync(lambda: self.client.table("issues").insert(issue_data).execute())
+            if response and getattr(response, "data", None):
+                try:
+                    issue_id = response.data[0].get("id")
+                except Exception:
+                    issue_id = None
+                if issue_id:
+                    self.logger.info(f"Issue stored successfully: {issue_id}")
+            return response.data[0] if response and getattr(response, "data", None) else None
 
         except Exception as e:
             self.logger.error(f"Failed to store issue: {e}")
@@ -99,6 +106,7 @@ class SupabaseManager:
 
     async def get_issues(
         self,
+        filters: Optional[dict] = None,
         limit: int = 50,
         offset: int = 0,
         category: Optional[str] = None,
@@ -119,6 +127,23 @@ class SupabaseManager:
         """
         try:
             query = self.client.table("issues").select("*")
+            # Backwards compatibility: accept `filters` key with dict as the first argument
+            # (this will be added by the API layer)
+            # ignore if not provided
+            # Caller can supply category/location/priority separately as well
+            # since the API uses filters param directly
+            # The filtering will be applied below based on values present
+
+            # If filters dict provided, use it
+            if filters and isinstance(filters, dict):
+                if filters.get('id'):
+                    query = query.eq('id', filters['id'])
+                if filters.get('category'):
+                    query = query.eq('category', filters['category'].lower())
+                if filters.get('location'):
+                    query = query.eq('location', filters['location'])
+                if filters.get('priority'):
+                    query = query.eq('priority', filters['priority'].lower())
 
             if category:
                 query = query.eq("category", category.lower())
@@ -127,8 +152,8 @@ class SupabaseManager:
             if priority:
                 query = query.eq("priority", priority.lower())
 
-            response = query.order("created_at", desc=True).range(offset, offset + limit - 1).execute()
-            return response.data if response.data else []
+            response = await self._run_sync(lambda: query.order("created_at", desc=True).range(offset, offset + limit - 1).execute())
+            return response.data if response and getattr(response, "data", None) else []
 
         except Exception as e:
             self.logger.error(f"Failed to retrieve issues: {e}")
@@ -145,7 +170,7 @@ class SupabaseManager:
             True if update was successful
         """
         try:
-            self.client.table("issues").update(
+            await self._run_sync(lambda: self.client.table("issues").update(
                 {
                     "status": status.lower(),
                     "updated_at": datetime.utcnow().isoformat(),
@@ -185,7 +210,7 @@ class SupabaseManager:
                 "created_at": datetime.utcnow().isoformat(),
             }
 
-            response = self.client.table("issue_responses").insert(response_data).execute()
+            response = await self._run_sync(lambda: self.client.table("issue_responses").insert(response_data).execute())
             self.logger.info(f"Response added to issue {issue_id}")
             return response.data[0] if response.data else None
 
@@ -201,18 +226,32 @@ class SupabaseManager:
         """
         try:
             # Get total issues
-            all_issues = self.client.table("issues").select("id").execute()
-            total_issues = len(all_issues.data) if all_issues.data else 0
+            try:
+                # Use count if supported by supabase client
+                count_resp = await self._run_sync(lambda: self.client.table("issues").select("id", count="exact").limit(1).execute())
+                total_issues = int(getattr(count_resp, "count", 0))
+            except Exception:
+                all_issues = await self._run_sync(lambda: self.client.table("issues").select("id,category").execute())
+                total_issues = len(all_issues.data) if all_issues and getattr(all_issues, "data", None) else 0
 
             # Get issues by category
             category_stats = {}
-            for issue in all_issues.data:
+            issues_for_cat = []
+            if 'all_issues' in locals() and all_issues and getattr(all_issues, "data", None):
+                issues_for_cat = all_issues.data
+            else:
+                try:
+                    issues_for_cat = (await self._run_sync(lambda: self.client.table("issues").select("id,category").execute())).data
+                except Exception:
+                    issues_for_cat = []
+
+            for issue in issues_for_cat:
                 category = issue.get("category", "unknown")
                 category_stats[category] = category_stats.get(category, 0) + 1
 
             # Get high priority count
-            high_priority = self.client.table("issues").select("id").eq("priority", "high").execute()
-            high_priority_count = len(high_priority.data) if high_priority.data else 0
+            high_priority = await self._run_sync(lambda: self.client.table("issues").select("id").eq("priority", "high").execute())
+            high_priority_count = len(high_priority.data) if high_priority and getattr(high_priority, "data", None) else 0
 
             return {
                 "total_issues": total_issues,
@@ -228,7 +267,18 @@ class SupabaseManager:
                 "by_category": {},
             }
 
+    async def _run_sync(self, func, *args, **kwargs):
+        """Run blocking supabase client functions in a thread so async callers are not blocked."""
+        import asyncio
+
+        if callable(func):
+            return await asyncio.to_thread(func, *args, **kwargs)
+        return None
+
 
 def get_supabase_manager() -> SupabaseManager:
     """Get or create the SupabaseManager singleton instance."""
     return SupabaseManager()
+
+
+
