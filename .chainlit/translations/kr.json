@@ -1,27 +1,8 @@
 {
     "components": {
-        "atoms": {
-            "buttons": {
-                "userButton": {
-                    "menu": {
-                        "settings": "Setings",
-                        "settingsKey": "S",
-                        "APIKeys": "API Keys",
-                        "logout": "Lej Out"
-                    }
-                }
-            }
-        },
         "molecules": {
             "newChatButton": {
                 "newChat": "Nyu Tok"
-            },
-            "tasklist": {
-                "TaskList": {
-                    "title": "📋 Wok Foh Do",
-                    "loading": "A Lod...",
-                    "error": "Wone Tin Happen"
-                }
             },
             "attachments": {
                 "cancelUpload": "Kansul Apluwd",
@@ -32,92 +13,10 @@
                 "clearChat": "Dis a go klia di mesij dem an start nyu tok.",
                 "cancel": "Kansul",
                 "confirm": "Konfom"
-            },
-            "settingsModal": {
-                "settings": "Setings",
-                "expandMessages": "Larg di Mesij Dem",
-                "hideChainOfThought": "Ayd di Tin Dem We Tink",
-                "darkMode": "Dak Mod"
-            },
-            "detailsButton": {
-                "using": "A Yuz",
-                "used": "Yuzhed"
-            },
-            "auth": {
-                "authLogin": {
-                    "title": "Lej In Foh Sho di Tin Dem.",
-                    "form": {
-                        "email": "I Mel Adres",
-                        "password": "Wod Pas",
-                        "noAccount": "Yu Noh Get Akount?",
-                        "alreadyHaveAccount": "Yu Don Get Akount Alerdi?",
-                        "signup": "Jyn Op",
-                        "signin": "Lej In",
-                        "or": "OR",
-                        "continue": "Go Fohward",
-                        "forgotPassword": "Yu Fohget di Wod Pas?",
-                        "passwordMustContain": "Yu Wod Pas Mos Get:",
-                        "emailRequired": "I mel is mos mus deh",
-                        "passwordRequired": "Wod pas is mos mus deh"
-                    },
-                    "error": {
-                        "default": "A Noh Kin Lej Yu In.",
-                        "signin": "Try Lej In Wid Diferent Akount.",
-                        "oauthsignin": "Try Lej In Wid Diferent Akount.",
-                        "redirect_uri_mismatch": "Di Pas Whe A Shen Yu Go Noh Match di Progam Setings.",
-                        "oauthcallbackerror": "Try Lej In Wid Diferent Akount.",
-                        "oauthcreateaccount": "Try Lej In Wid Diferent Akount.",
-                        "emailcreateaccount": "Try Lej In Wid Diferent Akount.",
-                        "callback": "Try Lej In Wid Diferent Akount.",
-                        "oauthaccountnotlinked": "Foh Konfom Sé A Truly Yu, Lej In Wid di Sem Akount Yu Yuzhed Fos Tem.",
-                        "emailsignin": "Di I mel Noh Kin Goh.",
-                        "emailverify": "Plis Meyk Sho Yu I mel, Nyu I mel Don Goh.",
-                        "credentialssignin": "A Noh Kin Lej Yu In. Chek di Tin Dem Yu Put Deh Riyt.",
-                        "sessionrequired": "Plis Lej In Foh Sho di Pej Dis."
-                    }
-                },
-                "authVerifyEmail": {
-                    "almostThere": "Yu Don Almos Deh! Wi Don Shen I mel Goh Go",
-                    "verifyEmailLink": "Plis Klik di Link We Deh Inna di I mel Foh Finis Yu Jyn Op.",
-                    "didNotReceive": "Yu Noh See di I mel?",
-                    "resendEmail": "Shen I mel Agen",
-                    "goBack": "Go Bak",
-                    "emailSent": "I mel Don Goh Wel Wel.",
-                    "verifyEmail": "Meyk Sho Yu I mel Adres"
-                },
-                "providerButton": {
-                    "continue": "Go Fohward Wid {{provider}}",
-                    "signup": "Jyn Op Wid {{provider}}"
-                },
-                "authResetPassword": {
-                    "newPasswordRequired": "Nyu Wod Pas is mos mus deh",
-                    "passwordsMustMatch": "Di Wod Pas Dem Mos Match",
-                    "confirmPasswordRequired": "Konfom Wod Pas is mos mus deh",
-                    "newPassword": "Nyu Wod Pas",
-                    "confirmPassword": "Konfom Wod Pas",
-                    "resetPassword": "Chanj di Wod Pas"
-                },
-                "authForgotPassword": {
-                    "email": "I mel Adres",
-                    "emailRequired": "I mel is mos mus deh",
-                    "emailSent": "Plis Chek di I mel {{email}} Foh Tin Dem Whe Go Help Yu Chanj Yu Wod Pas.",
-                    "enterEmail": "Put Yu I mel Adres An Wi Go Shen Yu Tin Dem Whe Go Help Yu Chanj Yu Wod Pas.",
-                    "resendEmail": "Shen I mel Agen",
-                    "continue": "Go Fohward",
-                    "goBack": "Go Bak"
-                }
             }
         },
         "organisms": {
             "chat": {
-                "history": {
-                    "index": {
-                        "showHistory": "Sho di Tin Dem We Dun Happen",
-                        "lastInputs": "Las Tin Dem We Yu Put",
-                        "noInputs": "Notting Deh Deh...",
-                        "loading": "A Lod..."
-                    }
-                },
                 "inputBox": {
                     "input": {
                         "placeholder": "Put Yu Wod Dem Deh..."
@@ -154,76 +53,11 @@
                     "cancelledUploadOf": "Kansul Apluwd Foh",
                     "couldNotReachServer": "A Noh Kin Reech di Sista",
                     "continuingChat": "A Kep On Wid di Tok We Bin Deh"
-                },
-                "settings": {
-                    "settingsPanel": "Setings Panel",
-                    "reset": "Set Bak",
-                    "cancel": "Kansul",
-                    "confirm": "Konfom"
-                }
-            },
-            "threadHistory": {
-                "sidebar": {
-                    "filters": {
-                        "FeedbackSelect": {
-                            "feedbackAll": "Feedback: Ol Tin Dem",
-                            "feedbackPositive": "Feedback: Good Tin",
-                            "feedbackNegative": "Feedback: Bad Tin"
-                        },
-                        "SearchBar": {
-                            "search": "Setch"
-                        }
-                    },
-                    "DeleteThreadButton": {
-                        "confirmMessage": "Dis a go delete di tok an ol di mesij dem an ting dem we deh inna im.",
-                        "cancel": "Kansul",
-                        "confirm": "Konfom",
-                        "deletingChat": "A Delete di Tok",
-                        "chatDeleted": "Tok Don Delete"
-                    },
-                    "index": {
-                        "pastChats": "Tok Dem Whe Dun Dun"
-                    },
-                    "ThreadList": {
-                        "empty": "Notting Deh Deh...",
-                        "today": "Tudeh",
-                        "yesterday": "Yistade",
-                        "previous7days": "7 De Whe Dun Pas",
-                        "previous30days": "30 De Whe Dun Pas"
-                    },
-                    "TriggerButton": {
-                        "closeSidebar": "Klos di Side",
-                        "openSidebar": "Opin di Side"
-                    }
-                },
-                "Thread": {
-                    "backToChat": "Go Bak Goh Tok",
-                    "chatCreatedOn": "Dis tok make on"
                 }
             },
             "header": {
-                "chat": "Tok",
-                "readme": "Rid Dis Fos"
+                "chat": "Tok"
             }
-        }
-    },
-    "hooks": {
-        "useLLMProviders": {
-            "failedToFetchProviders": "Noh Kin Get di Tin Dem:"
-        }
-    },
-    "pages": {
-        "Design": {},
-        "Env": {
-            "savedSuccessfully": "Save Don Finish Wel Wel",
-            "requiredApiKeys": "API Keys We Mos Deh",
-            "requiredApiKeysInfo": "Foh Yuz dis Progam, Yu Mos Get dese API Keys. Di Keys Deh Safe Inna Yu Kompu."
-        },
-        "Page": {
-            "notPartOfProject": "Yu Noh Part Foh Dis Wok."
-        },
-        "ResumeButton": {
-            "resumeChat": "Kep On Wid di Tok"
         }
     }
 }

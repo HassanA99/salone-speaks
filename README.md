@@ -10,20 +10,24 @@ A citizen-government communication platform for Sierra Leone, powered by AI. Con
 - **Bilingual Support**: Respond in English and Krio based on user preference
 - **Context-Aware Responses**: Maintain conversation history and provide relevant civic information
 
-### 📊 Modern Dashboard
+### 📊 Policymaker Dashboard
 - **Real-time Analytics**: Live statistics on citizen issues and response times
 - **Interactive Maps**: Visualize issue locations across Sierra Leone
 - **Advanced Filtering**: Filter by category, region, priority, and time period
+- **Issue Management**: View, respond to, and track citizen issues
 - **Responsive Design**: Modern React-like UI with smooth animations
 - **Dark Mode Support**: Automatic dark/light theme switching
+- **RESTful API**: Built-in API for programmatic access to citizen feedback data
 
 ### 🔧 Technical Stack
 - **AI Models**: Google Gemini 1.5 Flash for all AI operations (LLM, STT, TTS, image analysis)
 - **Framework**: LangChain + LangGraph for AI workflows
 - **UI**: Chainlit with custom CSS/JS for modern dashboard
+- **APIs**: FastAPI for policymaker API & WhatsApp webhook
 - **Memory**: Qdrant vector database for conversation history
 - **Storage**: Supabase for structured issue data
 - **Communication**: WhatsApp Business API integration
+- **Localization**: English & Krio language support
 
 ## Quick Start
 
@@ -156,3 +160,45 @@ For support and questions:
 ---
 
 **Built with ❤️ for Sierra Leone's digital transformation**
+## Policymaker API
+
+The Salone Speaks platform includes a built-in REST API for policymakers to access citizen feedback programmatically.
+
+### API Endpoints
+
+**Base URL**: `http://localhost:8081/api` (or your deployment URL)
+
+#### Get All Issues
+```bash
+GET /api/issues?category=health&location=Freetown&priority=high
+```
+
+#### Get Issue Statistics
+```bash
+GET /api/statistics
+```
+
+#### Submit Policymaker Response
+```bash
+POST /api/issues/{issue_id}/respond
+Body: {"responder_id": "policymaker_id", "response_text": "Response message"}
+```
+
+#### Update Issue Status
+```bash
+POST /api/issues/{issue_id}/status
+Body: {"new_status": "in_progress"}
+```
+
+### Running All Services
+
+```bash
+docker-compose up -d
+```
+
+This starts:
+- **Chainlit Dashboard** (port 8000) - Citizen interaction
+- **Policymaker API** (port 8081) - Data access for policymakers
+- **WhatsApp Webhook** (port 8080) - WhatsApp integration
+- **Qdrant** (port 6333) - Vector database
+

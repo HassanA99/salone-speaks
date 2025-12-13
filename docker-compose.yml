@@ -42,3 +42,22 @@ services:
       - ./short_term_memory:/app/data
     depends_on:
       - qdrant
+  policymaker_api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8081:8081"
+    env_file:
+      - .env
+    environment:
+      - QDRANT_PORT=6333
+      - QDRANT_API_KEY=None
+      - QDRANT_HOST=localhost
+      - QDRANT_URL=http://qdrant:6333
+    restart: unless-stopped
+    volumes: 
+      - ./short_term_memory:/app/data
+    depends_on:
+      - qdrant
+    command: python -m uvicorn ai_companion.interfaces.policymaker_api:app --host 0.0.0.0 --port 8081

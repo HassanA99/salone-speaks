@@ -1,16 +1,22 @@
 // Modern Dashboard JavaScript for Salone Speaks
 
+// API Configuration
+const API_BASE_URL = window.location.hostname === 'localhost' 
+    ? 'http://localhost:8081/api' 
+    : `${window.location.protocol}//${window.location.hostname}:8081/api`;
+
 // Global state
 let dashboardData = {
-    totalIssues: 1247,
-    highPriority: 89,
-    regions: 14,
-    avgResponseTime: 2.3,
+    totalIssues: 0,
+    highPriority: 0,
+    regions: 4,
+    avgResponseTime: 0,
     issues: [],
     filters: {
         category: '',
         region: '',
-        priority: ''
+        priority: '',
+        status: ''
     }
 };
 
@@ -18,6 +24,8 @@ let dashboardData = {
 document.addEventListener('DOMContentLoaded', function() {
     initializeDashboard();
     setupRealTimeUpdates();
+    // Load API data after UI is initialized
+    initializeDashboardWithAPI();
 });
 
 function initializeDashboard() {
@@ -781,3 +789,186 @@ const additionalStyles = `
 `;
 
 document.head.insertAdjacentHTML('beforeend', additionalStyles);
+
+// ========== API Integration Functions ==========
+
+/**
+ * Fetch issues from the Policymaker API
+ */
+async function fetchIssuesFromAPI() {
+    try {
+        const params = new URLSearchParams();
+        if (dashboardData.filters.category) params.append('category', dashboardData.filters.category);
+        if (dashboardData.filters.region) params.append('location', dashboardData.filters.region);
+        if (dashboardData.filters.priority) params.append('priority', dashboardData.filters.priority);
+        if (dashboardData.filters.status) params.append('status', dashboardData.filters.status);
+
+        const response = await fetch(`${API_BASE_URL}/issues?${params}`);
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        
+        const data = await response.json();
+        dashboardData.issues = data.data || [];
+        return dashboardData.issues;
+    } catch (error) {
+        console.error('Error fetching issues:', error);
+        // Fall back to sample data if API is unavailable
+        return [];
+    }
+}
+
+/**
+ * Fetch statistics from the Policymaker API
+ */
+async function fetchStatisticsFromAPI() {
+    try {
+        const response = await fetch(`${API_BASE_URL}/statistics`);
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        
+        const data = await response.json();
+        const stats = data.data || {};
+        
+        // Update dashboard with real data
+        dashboardData.totalIssues = stats.total_issues || 0;
+        dashboardData.highPriority = stats.high_priority_count || 0;
+        dashboardData.avgResponseTime = stats.avg_response_time || 0;
+        
+        // Update UI
+        document.getElementById('total-issues').textContent = dashboardData.totalIssues.toLocaleString();
+        document.getElementById('high-priority').textContent = dashboardData.highPriority;
+        document.getElementById('avg-response').textContent = dashboardData.avgResponseTime.toFixed(1) + 'h';
+        
+        return stats;
+    } catch (error) {
+        console.error('Error fetching statistics:', error);
+        return null;
+    }
+}
+
+/**
+ * Fetch available categories
+ */
+async function fetchCategoriesFromAPI() {
+    try {
+        const response = await fetch(`${API_BASE_URL}/categories`);
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        
+        const data = await response.json();
+        return data.data || [];
+    } catch (error) {
+        console.error('Error fetching categories:', error);
+        return ['healthcare', 'infrastructure', 'education', 'water_sanitation', 'electricity', 'agriculture', 'security', 'governance'];
+    }
+}
+
+/**
+ * Fetch available regions
+ */
+async function fetchRegionsFromAPI() {
+    try {
+        const response = await fetch(`${API_BASE_URL}/regions`);
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        
+        const data = await response.json();
+        return data.data || [];
+    } catch (error) {
+        console.error('Error fetching regions:', error);
+        return ['Western Area', 'Northern Province', 'Southern Province', 'Eastern Province'];
+    }
+}
+
+/**
+ * Submit policymaker response to an issue
+ */
+async function submitPolicymakerResponse(issueId, responderId, responseText) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/issues/${issueId}/respond`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                responder_id: responderId,
+                response_text: responseText
+            })
+        });
+        
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        
+        const data = await response.json();
+        console.log('Response submitted successfully:', data);
+        return data;
+    } catch (error) {
+        console.error('Error submitting response:', error);
+        throw error;
+    }
+}
+
+/**
+ * Update issue status
+ */
+async function updateIssueStatusAPI(issueId, newStatus) {
+    try {
+        const response = await fetch(`${API_BASE_URL}/issues/${issueId}/status`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                new_status: newStatus
+            })
+        });
+        
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        
+        const data = await response.json();
+        console.log('Status updated successfully:', data);
+        return data;
+    } catch (error) {
+        console.error('Error updating status:', error);
+        throw error;
+    }
+}
+
+/**
+ * Initialize dashboard with API data
+ */
+async function initializeDashboardWithAPI() {
+    console.log('Initializing dashboard with API data...');
+    
+    // Fetch statistics
+    await fetchStatisticsFromAPI();
+    
+    // Fetch and populate issues
+    const issues = await fetchIssuesFromAPI();
+    if (issues && issues.length > 0) {
+        populateIssuesListFromAPI(issues);
+    }
+}
+
+/**
+ * Populate issues list from API data
+ */
+function populateIssuesListFromAPI(issues) {
+    const issuesList = document.getElementById('issues-list');
+    if (!issuesList) return;
+
+    issuesList.innerHTML = issues.map(issue => `
+        <div class="issue-item" data-id="${issue.id}" onclick="viewIssueDetails('${issue.id}')">
+            <div class="issue-header">
+                <span class="issue-category ${issue.category}">${getCategoryIcon(issue.category)} ${issue.category.charAt(0).toUpperCase() + issue.category.slice(1)}</span>
+                <span class="issue-priority ${issue.priority || 'medium'}">🔴 ${(issue.priority || 'medium').charAt(0).toUpperCase() + (issue.priority || 'medium').slice(1)}</span>
+            </div>
+            <h4 class="issue-title">${issue.title || issue.description || 'No title'}</h4>
+            <p class="issue-description">${issue.description || issue.title || 'No description'}</p>
+            <div class="issue-footer">
+                <small class="issue-meta">📍 ${issue.location || 'Unknown'} • 🕒 ${issue.created_at ? new Date(issue.created_at).toLocaleDateString() : 'Unknown'}</small>
+                <span class="issue-status status-${issue.status || 'pending'}">${(issue.status || 'pending').replace('-', ' ')}</span>
+            </div>
+        </div>
+    `).join('');
+    
+    const issuesCount = document.querySelector('.issues-count');
+    if (issuesCount) {
+        issuesCount.textContent = `Showing 1-${Math.min(10, issues.length)} of ${issues.length} issues`;
+    }
+}
