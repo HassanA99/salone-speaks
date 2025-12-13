@@ -1,0 +1,7 @@
+FROM qdrant/qdrant:latest
+
+# Expose the default Qdrant port
+EXPOSE 6333
+
+# Set default command
+CMD ["./entrypoint.sh"]

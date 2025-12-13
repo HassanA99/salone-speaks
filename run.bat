@@ -21,10 +21,10 @@ set CHECK_DIRS=.
 
 if "%1"=="" (
     echo Available commands:
-    echo   ava-build     - Build Docker containers
-    echo   ava-run       - Start Docker containers
-    echo   ava-stop      - Stop Docker containers
-    echo   ava-delete    - Clean up and stop containers
+    echo   salone-build     - Build Docker containers
+    echo   salone-run       - Start Docker containers
+    echo   salone-stop      - Stop Docker containers
+    echo   salone-delete    - Clean up and stop containers
     echo   format-fix    - Fix code formatting
     echo   lint-fix      - Fix linting issues
     echo   format-check  - Check code formatting
@@ -34,25 +34,25 @@ if "%1"=="" (
     exit /b 1
 )
 
-if /i "%1"=="ava-build" (
+if /i "%1"=="salone-build" (
     echo Building Docker containers...
     docker compose build
     goto :eof
 )
 
-if /i "%1"=="ava-run" (
+if /i "%1"=="salone-run" (
     echo Starting Docker containers...
     docker compose up --build -d
     goto :eof
 )
 
-if /i "%1"=="ava-stop" (
+if /i "%1"=="salone-stop" (
     echo Stopping Docker containers...
     docker compose stop
     goto :eof
 )
 
-if /i "%1"=="ava-delete" (
+if /i "%1"=="salone-delete" (
     echo Cleaning up and stopping containers...
     
     if exist "long_term_memory" (
@@ -104,10 +104,10 @@ if /i "%1"=="lint-check" (
 echo Unknown command: %1
 echo.
 echo Available commands:
-echo   ava-build     - Build Docker containers
-echo   ava-run       - Start Docker containers
-echo   ava-stop      - Stop Docker containers
-echo   ava-delete    - Clean up and stop containers
+echo   salone-build     - Build Docker containers
+echo   salone-run       - Start Docker containers
+echo   salone-stop      - Stop Docker containers
+echo   salone-delete    - Clean up and stop containers
 echo   format-fix    - Fix code formatting
 echo   lint-fix      - Fix linting issues
 echo   format-check  - Check code formatting

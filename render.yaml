@@ -1,0 +1,73 @@
+services:
+  # Qdrant Vector Database
+  - type: pvc
+    name: qdrant-storage
+    storageClassName: default
+    accessModes:
+      - ReadWriteOnce
+    size: 10Gi
+
+  # Qdrant Database Service
+  - type: web
+    name: qdrant
+    runtime: docker
+    dockerfilePath: ./Dockerfile.qdrant
+    envVars:
+      - key: QDRANT__SERVICE__HTTP_PORT
+        value: 6333
+    disk:
+      name: qdrant-storage
+      mountPath: /qdrant/storage
+      sizeGB: 10
+
+  # Salone Speaks Dashboard (Chainlit)
+  - type: web
+    name: salone-speaks-dashboard
+    runtime: docker
+    dockerfilePath: ./Dockerfile.chainlit
+    envVars:
+      - fromSecret: salone-speaks-env
+    plan: starter
+    disk:
+      name: dashboard-data
+      mountPath: /app/data
+      sizeGB: 1
+    healthCheckPath: /
+    dependsOn:
+      - qdrant
+
+  # WhatsApp Webhook Service
+  - type: web
+    name: salone-speaks-webhook
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - fromSecret: salone-speaks-env
+    plan: starter
+    disk:
+      name: webhook-data
+      mountPath: /app/data
+      sizeGB: 1
+    dependsOn:
+      - qdrant
+
+# Environment variables secret
+secrets:
+  - name: salone-speaks-env
+    envVars:
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: QDRANT_API_KEY
+        sync: false
+      - key: QDRANT_URL
+        sync: false
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: WHATSAPP_VERIFY_TOKEN
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false

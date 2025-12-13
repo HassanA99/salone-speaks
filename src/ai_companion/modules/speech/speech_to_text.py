@@ -1,22 +1,22 @@
 import os
 import tempfile
-from typing import Optional
+
+import google.generativeai as genai
 
 from ai_companion.core.exceptions import SpeechToTextError
 from ai_companion.settings import settings
-from groq import Groq
 
 
 class SpeechToText:
-    """A class to handle speech-to-text conversion using Groq's Whisper model."""
+    """A class to handle speech-to-text conversion using Gemini."""
 
     # Required environment variables
-    REQUIRED_ENV_VARS = ["GROQ_API_KEY"]
+    REQUIRED_ENV_VARS = ["GOOGLE_API_KEY"]
 
     def __init__(self):
         """Initialize the SpeechToText class and validate environment variables."""
         self._validate_env_vars()
-        self._client: Optional[Groq] = None
+        genai.configure(api_key=settings.GOOGLE_API_KEY)
 
     def _validate_env_vars(self) -> None:
         """Validate that all required environment variables are set."""
@@ -24,15 +24,8 @@ class SpeechToText:
         if missing_vars:
             raise ValueError(f"Missing required environment variables: {', '.join(missing_vars)}")
 
-    @property
-    def client(self) -> Groq:
-        """Get or create Groq client instance using singleton pattern."""
-        if self._client is None:
-            self._client = Groq(api_key=settings.GROQ_API_KEY)
-        return self._client
-
     async def transcribe(self, audio_data: bytes) -> str:
-        """Convert speech to text using Groq's Whisper model.
+        """Convert speech to text using Gemini.
 
         Args:
             audio_data: Binary audio data
@@ -48,29 +41,28 @@ class SpeechToText:
             raise ValueError("Audio data cannot be empty")
 
         try:
-            # Create a temporary file with .wav extension
-            with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as temp_file:
+            # Create a temporary file for the audio
+            with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as temp_file:
                 temp_file.write(audio_data)
                 temp_file_path = temp_file.name
 
-            try:
-                # Open the temporary file for the API request
-                with open(temp_file_path, "rb") as audio_file:
-                    transcription = self.client.audio.transcriptions.create(
-                        file=audio_file,
-                        model="whisper-large-v3-turbo",
-                        language="en",
-                        response_format="text",
-                    )
+            # Upload the audio file
+            audio_file = genai.upload_file(temp_file_path)
 
-                if not transcription:
-                    raise SpeechToTextError("Transcription result is empty")
+            # Use Gemini to transcribe
+            model = genai.GenerativeModel(settings.STT_MODEL_NAME)
+            response = model.generate_content([
+                "Transcribe this audio to text.",
+                audio_file
+            ])
 
-                return transcription
+            # Clean up
+            os.unlink(temp_file_path)
 
-            finally:
-                # Clean up the temporary file
-                os.unlink(temp_file_path)
+            if response.text:
+                return response.text.strip()
+            else:
+                raise RuntimeError("Transcription failed: No text returned")
 
         except Exception as e:
-            raise SpeechToTextError(f"Speech-to-text conversion failed: {str(e)}") from e
+            raise SpeechToTextError(f"Transcription failed: {str(e)}") from e

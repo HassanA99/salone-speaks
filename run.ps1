@@ -22,22 +22,22 @@ Get-Content ".env" | ForEach-Object {
 $CHECK_DIRS = "."
 
 switch ($Command.ToLower()) {
-    "ava-build" {
+    "salone-build" {
         Write-Host "Building Docker containers..."
         docker compose build
     }
     
-    "ava-run" {
+    "salone-run" {
         Write-Host "Starting Docker containers..."
         docker compose up --build -d
     }
     
-    "ava-stop" {
+    "salone-stop" {
         Write-Host "Stopping Docker containers..."
         docker compose stop
     }
     
-    "ava-delete" {
+    "salone-delete" {
         Write-Host "Cleaning up and stopping containers..."
         
         # Remove directories if they exist
@@ -84,10 +84,10 @@ switch ($Command.ToLower()) {
     
     default {
         Write-Host "Available commands:"
-        Write-Host "  ava-build     - Build Docker containers"
-        Write-Host "  ava-run       - Start Docker containers"
-        Write-Host "  ava-stop      - Stop Docker containers"
-        Write-Host "  ava-delete    - Clean up and stop containers"
+        Write-Host "  salone-build     - Build Docker containers"
+        Write-Host "  salone-run       - Start Docker containers"
+        Write-Host "  salone-stop      - Stop Docker containers"
+        Write-Host "  salone-delete    - Clean up and stop containers"
         Write-Host "  format-fix    - Fix code formatting"
         Write-Host "  lint-fix      - Fix linting issues"
         Write-Host "  format-check  - Check code formatting"
